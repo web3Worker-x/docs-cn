@@ -13,15 +13,15 @@ Vitest 通过 [`v8`](https://v8.dev/blog/javascript-code-coverage) 支持原生�
 你可以通过将 `test.coverage.provider` 设置为 `v8` 或 `istanbul` 来选择覆盖工具：
 
 ```ts [vitest.config.ts]
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
     coverage: {
-      provider: 'v8' // or 'istanbul'
+      provider: "v8", // or 'istanbul'
     },
   },
-})
+});
 ```
 
 当你启动 Vitest 进程时，它会提示你自动安装相应的支持包。
@@ -86,29 +86,30 @@ Vitest 默认采用 `v8` 作为覆盖率提供器。
 
 ```js
 // 分支和函数覆盖率计数器的简化示例
-const coverage = { // [!code ++]
+const coverage = {
+  // [!code ++]
   branches: { 1: [0, 0] }, // [!code ++]
   functions: { 1: 0 }, // [!code ++]
-} // [!code ++]
+}; // [!code ++]
 
 export function getUsername(id) {
   // 当这个函数被调用时，函数覆盖率会增加  // [!code ++]
-  coverage.functions['1']++ // [!code ++]
+  coverage.functions["1"]++; // [!code ++]
 
   if (id == null) {
     // 当这个分支被调用时，分支覆盖率会增加  // [!code ++]
-    coverage.branches['1'][0]++ // [!code ++]
+    coverage.branches["1"][0]++; // [!code ++]
 
-    throw new Error('User ID is required')
+    throw new Error("User ID is required");
   }
   // 当 if 语句条件不满足时，隐式的 else 覆盖率会增加  // [!code ++]
-  coverage.branches['1'][1]++ // [!code ++]
+  coverage.branches["1"][1]++; // [!code ++]
 
-  return database.getUser(id)
+  return database.getUser(id);
 }
 
-globalThis.__VITEST_COVERAGE__ ||= {} // [!code ++]
-globalThis.__VITEST_COVERAGE__[filename] = coverage // [!code ++]
+globalThis.__VITEST_COVERAGE__ ||= {}; // [!code ++]
+globalThis.__VITEST_COVERAGE__[filename] = coverage; // [!code ++]
 ```
 
 - ✅ 可以在任何 JavaScript 环境中使用
@@ -142,6 +143,7 @@ globalThis.__VITEST_COVERAGE__[filename] = coverage // [!code ++]
 如果想要在测试中开启覆盖率统计，可以在命令行里加上 `--coverage` 参数，或者在 `vitest.config.ts` 文件里将 `coverage.enabled` 设置为 `true` ：
 
 ::: code-group
+
 ```json [package.json]
 {
   "scripts": {
@@ -150,17 +152,19 @@ globalThis.__VITEST_COVERAGE__[filename] = coverage // [!code ++]
   }
 }
 ```
+
 ```ts [vitest.config.ts]
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
     coverage: {
-      enabled: true
+      enabled: true,
     },
   },
-})
+});
 ```
+
 :::
 
 ## 在覆盖率报告中设置需要统计或忽略的文件 {#including-and-excluding-files-from-coverage-report}
@@ -170,17 +174,19 @@ export default defineConfig({
 Vitest 默认只统计测试中实际导入的文件。如果希望报告里也包含那些未被测试覆盖到的文件，需要在 [`coverage.include`](/config/#coverage-include) 中配置一个能匹配你源代码文件的模式：
 
 ::: code-group
+
 ```ts [vitest.config.ts] {6}
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
     coverage: {
-      include: ['src/**/*.{ts,tsx}']
+      include: ["src/**/*.{ts,tsx}"],
     },
   },
-})
+});
 ```
+
 ```sh [Covered Files]
 ├── src
 │   ├── components
@@ -199,23 +205,26 @@ export default defineConfig({
 ├── tsup.config.ts        # [!code error]
 └── vitest.config.ts      # [!code error]
 ```
+
 :::
 
 如果你想从覆盖率中排除已经被 `coverage.include` 匹配到的部分文件，可以通过额外配置 [`coverage.exclude`](/config/#coverage-exclude) 来实现：
 
 ::: code-group
+
 ```ts [vitest.config.ts] {7}
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
     coverage: {
-      include: ['src/**/*.{ts,tsx}'],
-      exclude: ['**/utils/users.ts']
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["**/utils/users.ts"],
     },
   },
-})
+});
 ```
+
 ```sh [Covered Files]
 ├── src
 │   ├── components
@@ -234,6 +243,7 @@ export default defineConfig({
 ├── tsup.config.ts        # [!code error]
 └── vitest.config.ts      # [!code error]
 ```
+
 :::
 
 ## 自定义覆盖率的报告器 {#custom-coverage-reporter}
@@ -241,46 +251,46 @@ export default defineConfig({
 我们可以通过在 `test.coverage.reporter` 中传递软件包名称或绝对路径来使用自定义覆盖报告器：
 
 ```ts [vitest.config.ts]
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
     coverage: {
       reporter: [
         // 使用 NPM 包的名称指定报告器
-        ['@vitest/custom-coverage-reporter', { someOption: true }],
+        ["@vitest/custom-coverage-reporter", { someOption: true }],
 
         // 使用本地路径指定报告器
-        '/absolute/path/to/custom-reporter.cjs',
+        "/absolute/path/to/custom-reporter.cjs",
       ],
     },
   },
-})
+});
 ```
 
 自定义报告器由 Istanbul 加载，必须与其报告器接口相匹配。查看 [built-in reporters' implementation](https://github.com/istanbuljs/istanbuljs/tree/master/packages/istanbul-reports/lib) 了解更多详情。
 
 ```js [custom-reporter.cjs]
-const { ReportBase } = require('istanbul-lib-report')
+const { ReportBase } = require("istanbul-lib-report");
 
 module.exports = class CustomReporter extends ReportBase {
   constructor(opts) {
-    super()
+    super();
 
     // 从配置中传递的选项在这里可用
-    this.file = opts.file
+    this.file = opts.file;
   }
 
   onStart(root, context) {
-    this.contentWriter = context.writer.writeFile(this.file)
-    this.contentWriter.println('Start of custom coverage report')
+    this.contentWriter = context.writer.writeFile(this.file);
+    this.contentWriter.println("Start of custom coverage report");
   }
 
   onEnd() {
-    this.contentWriter.println('End of custom coverage report')
-    this.contentWriter.close()
+    this.contentWriter.println("End of custom coverage report");
+    this.contentWriter.close();
   }
-}
+};
 ```
 
 ## 自定义覆盖率的提供者 {#custom-coverage-provider}
@@ -288,16 +298,16 @@ module.exports = class CustomReporter extends ReportBase {
 也可以通过将 `'custom'` 传递给 `test.coverage.provider` 来配置你的自定义覆盖率提供者：
 
 ```ts [vitest.config.ts]
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
     coverage: {
-      provider: 'custom',
-      customProviderModule: 'my-custom-coverage-provider',
+      provider: "custom",
+      customProviderModule: "my-custom-coverage-provider",
     },
   },
-})
+});
 ```
 
 自定义覆盖率提供者需要一个 `customProviderModule` 选项，它是一个模块名称或从中加载 `CoverageProviderModule` 的路径。 它必须将实现 `CoverageProviderModule` 的对象导出为默认导出：
@@ -308,28 +318,28 @@ import type {
   CoverageProviderModule,
   ResolvedCoverageOptions,
   Vitest,
-} from 'vitest'
+} from "vitest";
 
 const CustomCoverageProviderModule: CoverageProviderModule = {
   getProvider(): CoverageProvider {
-    return new CustomCoverageProvider()
+    return new CustomCoverageProvider();
   },
 
   // 实现 CoverageProviderModule 的其余部分...
-}
+};
 
 class CustomCoverageProvider implements CoverageProvider {
-  name = 'custom-coverage-provider'
-  options!: ResolvedCoverageOptions
+  name = "custom-coverage-provider";
+  options!: ResolvedCoverageOptions;
 
   initialize(ctx: Vitest) {
-    this.options = ctx.config.coverage
+    this.options = ctx.config.coverage;
   }
 
   // 实现 CoverageProvider 的其余部分...
 }
 
-export default CustomCoverageProviderModule
+export default CustomCoverageProviderModule;
 ```
 
 请参阅类型定义查看有关详细信息。
@@ -363,108 +373,114 @@ if (condition) {
 
 ```ts [if else]
 /* v8 ignore if -- @preserve */
-if (parameter) { // [!code error]
-  console.log('Ignored') // [!code error]
+if (parameter) {
+  // [!code error]
+  console.log("Ignored"); // [!code error]
 } // [!code error]
 else {
-  console.log('Included')
+  console.log("Included");
 }
 
 /* v8 ignore else -- @preserve */
 if (parameter) {
-  console.log('Included')
-}
-else { // [!code error]
-  console.log('Ignored') // [!code error]
+  console.log("Included");
+} else {
+  // [!code error]
+  console.log("Ignored"); // [!code error]
 } // [!code error]
 ```
 
 ```ts [next node]
 /* v8 ignore next -- @preserve */
-console.log('Ignored') // [!code error]
-console.log('Included')
+console.log("Ignored"); // [!code error]
+console.log("Included");
 
 /* v8 ignore next -- @preserve */
-function ignored() { // [!code error]
-  console.log('all') // [!code error]
+function ignored() {
   // [!code error]
-  console.log('lines') // [!code error]
+  console.log("all"); // [!code error]
   // [!code error]
-  console.log('are') // [!code error]
+  console.log("lines"); // [!code error]
   // [!code error]
-  console.log('ignored') // [!code error]
+  console.log("are"); // [!code error]
+  // [!code error]
+  console.log("ignored"); // [!code error]
 } // [!code error]
 
 /* v8 ignore next -- @preserve */
-class Ignored { // [!code error]
+class Ignored {
+  // [!code error]
   ignored() {} // [!code error]
   alsoIgnored() {} // [!code error]
 } // [!code error]
 
 /* v8 ignore next -- @preserve */
 condition // [!code error]
-  ? console.log('ignored') // [!code error]
-  : console.log('also ignored') // [!code error]
+  ? console.log("ignored") // [!code error]
+  : console.log("also ignored"); // [!code error]
 ```
 
 ```ts [try catch]
 /* v8 ignore next -- @preserve */
-try { // [!code error]
-  console.log('Ignored') // [!code error]
-} // [!code error]
-catch (error) { // [!code error]
-  console.log('Ignored') // [!code error]
+try {
+  // [!code error]
+  console.log("Ignored"); // [!code error]
+} catch (error) {
+  // [!code error]
+  // [!code error]
+  console.log("Ignored"); // [!code error]
 } // [!code error]
 
 try {
-  console.log('Included')
-}
-catch (error) {
+  console.log("Included");
+} catch (error) {
   /* v8 ignore next -- @preserve */
-  console.log('Ignored') // [!code error]
+  console.log("Ignored"); // [!code error]
   /* v8 ignore next -- @preserve */
-  console.log('Ignored') // [!code error]
+  console.log("Ignored"); // [!code error]
 }
 
 // 由于 esbuild 不支持，需要使用 rolldown-vite。
 // 参阅 https://vite.dev/guide/rolldown.html#how-to-try-rolldown
 try {
-  console.log('Included')
-}
-catch (error) /* v8 ignore next */ { // [!code error]
-  console.log('Ignored') // [!code error]
+  console.log("Included");
+} catch (error) /* v8 ignore next */ {
+  // [!code error]
+  console.log("Ignored"); // [!code error]
 } // [!code error]
 ```
 
 ```ts [switch case]
 switch (type) {
   case 1:
-    return 'Included'
+    return "Included";
 
   /* v8 ignore next -- @preserve */
   case 2: // [!code error]
-    return 'Ignored' // [!code error]
+    return "Ignored"; // [!code error]
 
   case 3:
-    return 'Included'
+    return "Included";
 
   /* v8 ignore next -- @preserve */
   default: // [!code error]
-    return 'Ignored' // [!code error]
+    return "Ignored"; // [!code error]
 }
 ```
 
 ```ts [whole file]
 /* v8 ignore file -- @preserve */
-export function ignored() { // [!code error]
-  return 'Whole file is ignored'// [!code error]
-}// [!code error]
+export function ignored() {
+  // [!code error]
+  return "Whole file is ignored"; // [!code error]
+} // [!code error]
 ```
+
 :::
 
 ## 覆盖率性能 {#coverage-performance}
 
-如果你的项目中代码覆盖率生成较慢，请参阅[性能测试分析 | 代码覆盖率](/guide/profiling-test-performance.html#code-coverage)。
+如果你的项目中代码覆盖率生成较慢，请参阅 [性能测试分析 | 代码覆盖率](/guide/profiling-test-performance.html#code-coverage)。
 
 ## UI 模式 {#vitest-ui}
 
